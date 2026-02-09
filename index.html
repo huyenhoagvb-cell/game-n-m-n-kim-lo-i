@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Khởi động bí ẩn hóa học</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #1a2a3a; /* Màu xanh than */
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .title-red {
+            color: #ff4d4d;
+            font-weight: bold;
+            font-size: 2.5rem;
+            text-transform: uppercase;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+        }
+
+        .keyword-hint {
+            color: #fbbf24; /* Màu vàng */
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .crossword-container {
+            display: grid;
+            grid-template-rows: repeat(10, auto);
+            gap: 8px;
+            margin-bottom: 30px;
+        }
+
+        .row-wrapper {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .row-wrapper:hover {
+            transform: scale(1.02);
+        }
+
+        .number-circle {
+            width: 35px;
+            height: 35px;
+            background-color: #ff4d4d; /* Hình tròn đỏ */
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            margin-right: 15px;
+            flex-shrink: 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+
+        .cells-container {
+            display: flex;
+            gap: 4px;
+        }
+
+        .cell {
+            width: 35px;
+            height: 35px;
+            background-color: #065f46; /* Xanh lá đậm */
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            border-radius: 4px;
+            text-transform: uppercase;
+            font-size: 1.2rem;
+            border: 1px solid #047857;
+            visibility: hidden; /* Ẩn chữ cho đến khi giải đúng */
+        }
+
+        .cell.revealed {
+            visibility: visible;
+        }
+
+        .cell.keyword {
+            background-color: #fbbf24; /* Nền vàng cho từ khóa */
+            color: black;
+            border: 1px solid #d97706;
+        }
+
+        .control-panel {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 600px;
+            border: 1px solid rgba(255,255,255,0.2);
+            text-align: center;
+        }
+
+        .question-box {
+            margin-bottom: 15px;
+            font-style: italic;
+            min-height: 50px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        input[type="text"] {
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: none;
+            color: black;
+            font-weight: bold;
+            width: 200px;
+            text-transform: uppercase;
+        }
+
+        button {
+            padding: 8px 20px;
+            background-color: #2563eb;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            background-color: #1d4ed8;
+        }
+
+        .feedback {
+            margin-top: 10px;
+            font-weight: bold;
+            height: 24px;
+        }
+
+        .correct { color: #4ade80; animation: bounce 0.5s; }
+        .incorrect { color: #f87171; animation: shake 0.5s; }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .audio-player {
+            margin: 10px 0;
+            background: rgba(255,255,255,0.05);
+            padding: 5px;
+            border-radius: 30px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1 class="title-red">Khởi động bí ẩn hóa học</h1>
+    
+    <div class="subtitle">Lời dẫn từ Cô Huyền</div>
+    <div class="audio-player">
+        <!-- Thay thế src bằng link file audio của bạn -->
+        <audio controls>
+            <source src="your-audio-link.mp3" type="audio/mpeg">
+            Trình duyệt của bạn không hỗ trợ phát âm thanh.
+        </audio>
+    </div>
+
+    <div class="keyword-hint">Tìm từ chìa khóa hàng dọc màu vàng liên quan chữ ĂN MÒN KIM LOẠI</div>
+
+    <div class="crossword-container" id="crossword">
+        <!-- Các hàng sẽ được tạo bằng JS -->
+    </div>
+
+    <div class="control-panel" id="input-area" style="display: none;">
+        <div class="question-box" id="question-text">
+            Nhấp vào một hàng để bắt đầu!
+        </div>
+        <div class="input-group">
+            <input type="text" id="answer-input" placeholder="Nhập đáp án..." autocomplete="off">
+            <button onclick="checkAnswer()">Kiểm tra</button>
+        </div>
+        <div id="feedback-msg" class="feedback"></div>
+    </div>
+
+    <script>
+        const data = [
+            { id: 1, answer: "SẮT", question: "Kim loại phổ biến nhất bị gỉ trong không khí ẩm?", keywordIdx: 0 },
+            { id: 2, answer: "NƯỚC", question: "Yếu tố cần thiết cùng với oxy để gây ra ăn mòn điện hóa?", keywordIdx: 0 },
+            { id: 3, answer: "MÔI TRƯỜNG", question: "Các yếu tố bên ngoài tác động lên kim loại gọi chung là gì?", keywordIdx: 0 },
+            { id: 4, answer: "OXY", question: "Chất khí trong không khí tác dụng với sắt tạo gỉ?", keywordIdx: 0 },
+            { id: 5, answer: "ĐIỆN CỰC", question: "Trong ăn mòn điện hóa, phải có hai ... khác nhau về bản chất?", keywordIdx: 0 },
+            { id: 6, answer: "KẼM", question: "Kim loại thường dùng để bảo vệ sắt bằng phương pháp điện hóa (vật hy sinh)?", keywordIdx: 0 },
+            { id: 7, answer: "ĐIỆN GIẢI", question: "Dung dịch giúp dòng điện chạy qua trong ăn mòn điện hóa?", keywordIdx: 1 },
+            { id: 8, answer: "MAGIÊ", question: "Kim loại đứng trước sắt trong dãy hoạt động, dùng bảo vệ vỏ tàu biển?", keywordIdx: 0 },
+            { id: 9, answer: "LỚP SƠN", question: "Cách bảo vệ bề mặt kim loại đơn giản nhất bằng cách dùng ...?", keywordIdx: 0 },
+            { id: 10, answer: "GỈ SÉT", question: "Sản phẩm của quá trình ăn mòn sắt trong tự nhiên?", keywordIdx: 1 }
+        ];
+
+        let selectedRow = null;
+        const revealedRows = new Set();
+
+        function initGame() {
+            const container = document.getElementById('crossword');
+            data.forEach((item, idx) => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'row-wrapper';
+                wrapper.onclick = () => selectRow(idx);
+
+                const number = document.createElement('div');
+                number.className = 'number-circle';
+                number.innerText = item.id;
+
+                const cells = document.createElement('div');
+                cells.className = 'cells-container';
+                
+                for (let i = 0; i < item.answer.length; i++) {
+                    const cell = document.createElement('div');
+                    cell.className = `cell row-${idx}-cell-${i}`;
+                    if (i === item.keywordIdx) cell.classList.add('keyword');
+                    cell.innerText = item.answer[i];
+                    cells.appendChild(cell);
+                }
+
+                wrapper.appendChild(number);
+                wrapper.appendChild(cells);
+                container.appendChild(wrapper);
+            });
+        }
+
+        function selectRow(idx) {
+            selectedRow = idx;
+            const item = data[idx];
+            const inputArea = document.getElementById('input-area');
+            const qText = document.getElementById('question-text');
+            const feedback = document.getElementById('feedback-msg');
+            const input = document.getElementById('answer-input');
+
+            inputArea.style.display = 'block';
+            qText.innerHTML = `<strong>Hàng ngang số ${item.id}:</strong> ${item.question} (${item.answer.length} chữ cái)`;
+            feedback.innerText = "";
+            input.value = "";
+            input.focus();
+        }
+
+        function checkAnswer() {
+            if (selectedRow === null) return;
+            
+            const input = document.getElementById('answer-input');
+            const feedback = document.getElementById('feedback-msg');
+            const userAnswer = input.value.trim().toUpperCase();
+            const correctAnswer = data[selectedRow].answer.replace(/\s/g, ''); // Bỏ khoảng trắng khi so sánh
+
+            if (userAnswer === correctAnswer) {
+                feedback.innerText = "CHÍNH XÁC! 🎉";
+                feedback.className = "feedback correct";
+                revealRow(selectedRow);
+            } else {
+                feedback.innerText = "SAI RỒI, THỬ LẠI NHÉ! ❌";
+                feedback.className = "feedback incorrect";
+            }
+        }
+
+        function revealRow(idx) {
+            const cells = document.querySelectorAll(`.row-${idx}-cell-any, .row-${idx}-cell-0, .row-${idx}-cell-1, .row-${idx}-cell-2, .row-${idx}-cell-3, .row-${idx}-cell-4, .row-${idx}-cell-5, .row-${idx}-cell-6, .row-${idx}-cell-7, .row-${idx}-cell-8, .row-${idx}-cell-9`);
+            
+            // Selector linh hoạt để lấy tất cả cell của hàng đó
+            const allCellsInRow = document.getElementById('crossword').children[idx].querySelectorAll('.cell');
+            allCellsInRow.forEach(cell => {
+                cell.classList.add('revealed');
+            });
+            revealedRows.add(idx);
+        }
+
+        // Lắng nghe phím Enter
+        document.getElementById('answer-input').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                checkAnswer();
+            }
+        });
+
+        window.onload = initGame;
+    </script>
+</body>
+</html>
